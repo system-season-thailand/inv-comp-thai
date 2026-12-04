@@ -425,7 +425,11 @@ function processInvoiceData(data) {
     let guestByUpper = (guestBy || "").toUpperCase();
     let finalTravelAgency;
 
-    if (travelAgencyUpper.includes("KAMARANI") || guestByUpper.includes("KAMARANI")) {
+    // GOLDEN TRAVEL now operates as GITA TRAVEL. Keep older invoice data
+    // compatible while displaying the current company name to the user.
+    if (guestByUpper.includes("GOLDEN TRAVEL")) {
+        finalTravelAgency = "GITA TRAVEL";
+    } else if (travelAgencyUpper.includes("KAMARANI") || guestByUpper.includes("KAMARANI")) {
         finalTravelAgency = "KAMARANI";
     } else if (travelAgencyUpper.includes("RAYAN")) {
         finalTravelAgency = "MR. RAYAN";
@@ -452,7 +456,7 @@ function processInvoiceData(data) {
     if (!document.getElementById("current_used_company_name_p_id")) {
         document.querySelector("#invoice_company_guest_name_p_id").innerHTML = `UP TO: <span id="current_used_company_name_span_id" class="bold_text upper_case_text">${finalTravelAgency}</span> (<span id="current_used_client_name_span_id">${clientName}</span>)`;
     } else {
-        document.querySelector("#current_used_company_name_p_id").innerHTML = finalTravelAgency;
+        document.querySelector("#current_used_company_name_p_id").innerText = finalTravelAgency;
         document.querySelector("#current_used_guest_name_p_id").innerHTML = `(${clientName})`;
     }
 
@@ -1333,8 +1337,15 @@ function processInvoiceData(data) {
 
 
 
-        // Determine the orignal styling or the golden travel
-        if (agencyUpper.includes("GOLDEN TRAVEL")) {
+        // GITA TRAVEL is the new name for GOLDEN TRAVEL. Both names use the
+        // same company header and guest-information block on invoices.
+        const usesGitaTravelBranding =
+            agencyUpper.includes("GOLDEN TRAVEL") ||
+            agencyUpper.includes("GITA") ||
+            guestByUpper.includes("GOLDEN TRAVEL") ||
+            guestByUpper.includes("GITA");
+
+        if (usesGitaTravelBranding) {
 
             setDisplay(top_left_inv_company_orignal_div_id, "none");
             setDisplay(top_left_inv_company_alfakhamah_div_id, "none");
